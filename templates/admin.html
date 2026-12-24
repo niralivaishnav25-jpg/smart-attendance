@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Admin Login - Smart Attendance AI{% endblock %}
+
+{% block content %}
+<div class="center-wrap">
+    <div class="ai-card narrow">
+        <h2>Admin login</h2>
+        <p class="muted">Welcome back, Admin!</p>
+
+        <form action="{{ url_for('login') }}" method="POST" class="stack">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="username">Username</label>
+            <input id="username" type="text" name="username" placeholder="Enter username"
+                   autocomplete="username" required autofocus>
+
+            <label for="password">Password</label>
+            <input id="password" type="password" name="password" placeholder="Enter password"
+                   autocomplete="current-password" required>
+
+            <button type="submit" class="btn">Login →</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

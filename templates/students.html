@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Students - Smart Attendance AI{% endblock %}
+
+{% block content %}
+<section class="page">
+    <h1>Students</h1>
+    <p class="lead">Add a student, then capture their face so the kiosk can recognise them.</p>
+
+    {% if not face_ready %}
+    <div class="flash error">Face recognition is not installed. Run <code>pip install -r requirements.txt</code> and restart the app.</div>
+    {% endif %}
+
+    <div class="ai-card">
+        <h2>Add student</h2>
+        <form action="{{ url_for('add_student') }}" method="POST" class="row-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="text" name="name" placeholder="Full name" maxlength="80" required>
+            <input type="text" name="roll_no" placeholder="Roll number" maxlength="30" required>
+            <input type="text" name="course" placeholder="Course or class (optional)" maxlength="60">
+            <button type="submit" class="btn">Add and capture face</button>
+        </form>
+    </div>
+
+    <div class="section-head">
+        <h2>Registered students ({{ students|length }})</h2>
+        {% if students and face_ready %}
+        <form action="{{ url_for('retrain') }}" method="POST" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn secondary small">Retrain model</button>
+        </form>
+        {% endif %}
+    </div>
+
+    {% if students %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Roll no</th><th>Name</th><th>Course</th><th>Face photos</th><th></th></tr>
+            </thead>
+            <tbody>
+            {% for s in students %}
+                <tr>
+                    <td>{{ s.roll_no }}</td>
+                    <td>{{ s.name }}</td>
+                    <td>{{ s.course or '-' }}</td>
+                    <td>
+                        {% if s.samples >= min_samples %}
+                        <span class="badge ok">{{ s.samples }} ready</span>
+                        {% else %}
+                        <span class="badge warn">{{ s.samples }} (needs {{ min_samples }}+)</span>
+                        {% endif %}
+                    </td>
+                    <td class="row-actions">
+                        <a class="btn secondary small" href="{{ url_for('capture', student_id=s.id) }}">Capture faces</a>
+                        <form action="{{ url_for('delete_student', student_id=s.id) }}" method="POST" class="inline"
+                              data-msg="Delete {{ s.name }} and all their attendance records and face photos?"
+                              onsubmit="return confirm(this.dataset.msg)">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn danger small">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="muted">No students yet. Add the first one above.</p>
+    {% endif %}
+</section>
+{% endblock %}

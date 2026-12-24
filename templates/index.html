@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Smart Attendance AI{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="tag">✦ FACE BIOMETRICS &nbsp; | &nbsp; MACHINE LEARNING</div>
+
+    <h1>AI-Powered Smart Attendance System Using Face Recognition</h1>
+
+    <p class="description">
+        Smart attendance system powered by Artificial Intelligence and Machine Learning.
+        Recognize student faces and automatically record attendance.
+    </p>
+
+    <a class="btn" href="{{ url_for('attendance') }}">Launch Live AI Kiosk →</a>
+    <a class="btn secondary" href="{{ url_for('admin') }}">Admin Portal</a>
+</section>
+
+<section class="cards">
+    <div class="card">
+        <h2>AI</h2>
+        <p>Face Recognition</p>
+    </div>
+    <div class="card">
+        <h2>ML</h2>
+        <p>Machine Learning</p>
+    </div>
+    <div class="card">
+        <h2>100%</h2>
+        <p>Digital Attendance</p>
+    </div>
+</section>
+{% endblock %}

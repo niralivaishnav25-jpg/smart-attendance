@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Reports - Smart Attendance AI{% endblock %}
+
+{% block content %}
+<section class="page">
+    <h1>Attendance reports</h1>
+
+    <form action="{{ url_for('reports') }}" method="GET" class="row-form">
+        <label for="date" class="inline-label">Date</label>
+        <input id="date" type="date" name="date" value="{{ day }}" required>
+        <button type="submit" class="btn secondary">Show</button>
+        <a class="btn" href="{{ url_for('export_csv', date=day) }}">Download CSV</a>
+    </form>
+
+    <div class="cards left">
+        <div class="feature"><h2>{{ present|length }}</h2><p>Present</p></div>
+        <div class="feature"><h2>{{ absent|length }}</h2><p>Absent</p></div>
+    </div>
+
+    <h2>Present</h2>
+    {% if present %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Time</th><th>Roll no</th><th>Name</th><th>Course</th><th></th></tr></thead>
+            <tbody>
+            {% for r in present %}
+                <tr>
+                    <td>{{ r.time }}</td><td>{{ r.roll_no }}</td><td>{{ r.name }}</td><td>{{ r.course or '-' }}</td>
+                    <td class="row-actions">
+                        <form action="{{ url_for('manual_mark') }}" method="POST" class="inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="student_id" value="{{ r.id }}">
+                            <input type="hidden" name="date" value="{{ day }}">
+                            <input type="hidden" name="action" value="unmark">
+                            <button type="submit" class="btn danger small">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="muted">No one was marked present on this date.</p>
+    {% endif %}
+
+    <h2>Absent</h2>
+    {% if absent %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Roll no</th><th>Name</th><th>Course</th><th></th></tr></thead>
+            <tbody>
+            {% for r in absent %}
+                <tr>
+                    <td>{{ r.roll_no }}</td><td>{{ r.name }}</td><td>{{ r.course or '-' }}</td>
+                    <td class="row-actions">
+                        <form action="{{ url_for('manual_mark') }}" method="POST" class="inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="student_id" value="{{ r.id }}">
+                            <input type="hidden" name="date" value="{{ day }}">
+                            <input type="hidden" name="action" value="mark">
+                            <button type="submit" class="btn secondary small">Mark present</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="muted">Everyone registered is marked present.</p>
+    {% endif %}
+</section>
+{% endblock %}

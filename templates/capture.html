@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Capture faces - Smart Attendance AI{% endblock %}
+
+{% block content %}
+<section class="page">
+    <h1>Capture face: {{ student.name }}</h1>
+    <p class="lead">Roll no {{ student.roll_no }}. Sit in good light and look at the camera. Slowly turn your head a little between shots.</p>
+
+    {% if not face_ready %}
+    <div class="flash error">Face recognition is not installed. Run <code>pip install -r requirements.txt</code> and restart the app.</div>
+    {% endif %}
+
+    <div class="ai-card">
+        <div class="video-wrap"><video id="camera" autoplay playsinline muted></video></div>
+
+        <div class="progress" aria-label="Capture progress"><div id="bar" class="bar"></div></div>
+        <p id="count" class="muted">{{ samples }} of {{ target }} photos saved.</p>
+
+        <div class="actions">
+            <button class="btn" id="startBtn" {% if not face_ready %}disabled{% endif %}>Start capturing</button>
+            <button class="btn secondary" id="stopBtn" disabled>Stop</button>
+            <a class="btn secondary" href="{{ url_for('students') }}">Back to students</a>
+        </div>
+
+        <p id="status" class="status">Camera is not started.</p>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    initCapture({{ student.id }}, {{ samples }}, {{ target }});
+</script>
+{% endblock %}

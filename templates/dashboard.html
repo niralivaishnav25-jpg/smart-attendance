@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - Smart Attendance AI{% endblock %}
+
+{% block content %}
+<section class="page">
+    <h1>Welcome Admin!</h1>
+    <p class="lead">Attendance for {{ today }}</p>
+
+    {% if not face_ready %}
+    <div class="flash error">Face recognition is not installed. Run <code>pip install -r requirements.txt</code> and restart the app.</div>
+    {% elif not trained %}
+    <div class="flash warn">No face model yet. <a href="{{ url_for('students') }}">Register a student</a> and capture their face to start.</div>
+    {% endif %}
+
+    <div class="cards left">
+        <div class="feature">
+            <h2>{{ total }}</h2>
+            <p>Total students</p>
+        </div>
+        <div class="feature">
+            <h2>{{ present }}</h2>
+            <p>Present today</p>
+        </div>
+        <div class="feature">
+            <h2>{{ absent }}</h2>
+            <p>Absent today</p>
+        </div>
+    </div>
+
+    <h2>Quick actions</h2>
+    <div class="actions">
+        <a href="{{ url_for('attendance') }}" class="btn">Open face kiosk</a>
+        <a href="{{ url_for('students') }}" class="btn secondary">Manage students</a>
+        <a href="{{ url_for('reports') }}" class="btn secondary">View reports</a>
+    </div>
+
+    <h2>Latest check-ins</h2>
+    {% if recent %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Time</th><th>Name</th><th>Roll no</th></tr></thead>
+            <tbody>
+            {% for r in recent %}
+                <tr><td>{{ r.time }}</td><td>{{ r.name }}</td><td>{{ r.roll_no }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="muted">No one has checked in yet today.</p>
+    {% endif %}
+</section>
+{% endblock %}

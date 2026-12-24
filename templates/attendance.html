@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Face Attendance - Smart AI{% endblock %}
+
+{% block content %}
+<section class="page">
+    <h1>Face Recognition Attendance</h1>
+    <p class="lead">Start the camera and look straight at it. Your attendance is marked automatically.</p>
+
+    {% if not face_ready %}
+    <div class="flash error">Face recognition is not installed on the server. Run <code>pip install -r requirements.txt</code> and restart the app.</div>
+    {% endif %}
+
+    <div class="split">
+        <div class="ai-card">
+            <h2>Camera attendance</h2>
+            <div class="video-wrap"><video id="camera" autoplay playsinline muted></video></div>
+
+            <div class="actions">
+                <button class="btn" id="startBtn" {% if not face_ready %}disabled{% endif %}>Start camera</button>
+                <button class="btn secondary" id="stopBtn" disabled>Stop camera</button>
+            </div>
+
+            <p id="status" class="status">Camera is not started.</p>
+        </div>
+
+        <div class="ai-card">
+            <h2>Marked in this session</h2>
+            <ul id="log" class="log">
+                <li class="empty">Nobody yet.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>initKiosk();</script>
+{% endblock %}
